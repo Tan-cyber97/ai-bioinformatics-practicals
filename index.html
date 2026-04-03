@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>AI BioInformatics Practical Code Copier</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+text-align:center;
+padding:40px;
+}
+
+h1{
+color:#333;
+margin-bottom:30px;
+}
+
+.container{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+max-width:700px;
+margin:auto;
+}
+
+button{
+padding:15px;
+font-size:15px;
+border:none;
+border-radius:8px;
+background:#007BFF;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+</style>
+
+<script>
+
+function copyCode(text){
+navigator.clipboard.writeText(text);
+alert("Code copied successfully!");
+}
+
+</script>
+
+</head>
+
+<body>
+
+<h1>AI BioInformatics Practicals</h1>
+<p>Click any practical to copy the full code</p>
+
+<div class="container">
+
+<button onclick="copyCode(p1)">Practical 1</button>
+<button onclick="copyCode(p2)">Practical 2</button>
+<button onclick="copyCode(p3)">Practical 3</button>
+<button onclick="copyCode(p4)">Practical 4</button>
+<button onclick="copyCode(p5)">Practical 5</button>
+<button onclick="copyCode(p6)">Practical 6</button>
+<button onclick="copyCode(p7)">Practical 7</button>
+<button onclick="copyCode(p8)">Practical 8</button>
+<button onclick="copyCode(p9)">Practical 9</button>
+
+</div>
+
+<script>
+
+let p1 = `
+import pandas as pd
+import numpy as np
+
+# Step 1: Dataset
+data = {
+    "Gene_ID":["BRCA1","TP53","EGFR","MYC","GAPDH","ACTB","BRCA1"],
+    "Sample_1":[12.5,8.2,15,20.1,50,45.3,12.6],
+    "Sample_2":[13.1,np.nan,14.8,19.8,49.5,45.1,13],
+    "Sample_3":["?",9.1,15.2,"?",50.2,45,13.2],
+    "Condition":["Cancer","Cancer","Cancer","Normal","Normal","Normal","Cancer"]
+}
+
+df = pd.DataFrame(data)
+print("\nStep 1: Raw Dataset\n", df)
+
+# Step 2: Replace ? with NaN
+df.replace("?", np.nan, inplace=True)
+print("\nStep 2: After Replacing '?' with NaN\n", df)
+
+# Step 3: Convert to numeric
+cols = ["Sample_1","Sample_2","Sample_3"]
+df[cols] = df[cols].apply(pd.to_numeric, errors="coerce")
+print("\nStep 3: After Converting to Numeric\n", df)
+
+# Step 4: Fill missing values with mean
+df[cols] = df[cols].fillna(df[cols].mean())
+print("\nStep 4: After Filling Missing Values\n", df)
+
+# Step 5: Remove duplicate genes
+df = df.drop_duplicates(subset="Gene_ID")
+print("\nStep 5: After Removing Duplicate Genes\n", df)
+
+# Step 6: Normalize (Z-score)
+df[cols] = (df[cols] - df[cols].mean()) / df[cols].std()
+print("\nStep 6: After Normalization\n", df)
+
+# Step 7: Save cleaned dataset
+df.to_csv("gene_expression_cleaned.csv", index=False)
+print("\nStep 7: Cleaned dataset saved as gene_expression_cleaned.csv")
+`;
+
+let p2 = `
+# Step 1: DNA sequences
+dna = {
+"Human":"ATGCTAGCTAGCTAGCATGCTAGCTAGCTAGCTG",
+"Mouse":"ATGCTAGCTAGCTAGCATGCTAGCTAGCTAGCTA",
+"Fish":"ATGCGACTAGCTAGCATGCTAGCTAGCTAGCTG"
+}
+
+# Step 2: Base Composition
+print("\n--- Base Composition ---")
+for sp,seq in dna.items():
+    print(sp, {b:seq.count(b) for b in "ATGC"})
+
+# Step 3: GC Content
+print("\n--- GC Content (%) ---")
+for sp,seq in dna.items():
+    gc=(seq.count("G")+seq.count("C"))/len(seq)*100
+    print(f"{sp}: {gc:.2f}%")
+
+# Step 4: Motif Search
+motif="ATCG"
+print("\n--- Motif Search ---")
+for sp,seq in dna.items():
+    pos=[i for i in range(len(seq)-len(motif)+1) if seq[i:i+len(motif)]==motif]
+    print(f"{sp}: motif found at positions {pos}")
+
+# Step 5: Pairwise Similarity
+print("\n--- Pairwise Similarity (%) ---")
+sp=list(dna.keys())
+for i in range(len(sp)):
+    for j in range(i+1,len(sp)):
+        s1,s2=dna[sp[i]],dna[sp[j]]
+        match=sum(a==b for a,b in zip(s1,s2))
+        sim=match/min(len(s1),len(s2))*100
+        print(f"{sp[i]} vs {sp[j]}: {sim:.2f}%")
+`;
+
+let p3 = `
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+# Step 1: Dataset
+df = pd.DataFrame({
+"Gene1":[2.5,3.0,2.8,3.2,6.5,7.1,6.8,7.3],
+"Gene2":[3.1,3.8,3.5,3.9,7.2,6.9,7.0,7.4],
+"Gene3":[1.2,1.5,1.3,1.6,5.9,6.3,6.0,6.5],
+"Gene4":[4.0,4.5,4.2,4.6,6.8,7.0,6.9,7.2],
+"Class":[0,0,0,0,1,1,1,1]
+})
+print("\n--- Step 1: Dataset ---\n", df)
+
+# Step 2: Features & Target
+X,y = df.drop("Class",axis=1), df["Class"]
+print("\n--- Step 2: Features and Target separated ---")
+
+# Step 3: Train-Test Split
+Xtr,Xte,ytr,yte = train_test_split(X,y,test_size=0.25,random_state=42)
+print("\n--- Step 3: Dataset Split ---")
+
+# Step 4: Train Model
+model = LogisticRegression().fit(Xtr,ytr)
+print("\n--- Step 4: Model Trained ---")
+
+# Step 5: User Input
+print("\n--- Step 5: Enter Gene Values ---")
+sample=[[float(input(f"Gene{i}: ")) for i in range(1,5)]]
+
+# Step 6: Prediction
+pred = model.predict(sample)
+print("\n--- Step 6: Prediction ---")
+
+# Step 7: Result
+print("\nPrediction:", "Diseased" if pred[0]==1 else "Normal")
+`;
+
+let p4 = `
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv1D, MaxPooling1D, SimpleRNN, LSTM, Flatten, Dense
+from tensorflow.keras.utils import to_categorical
+
+# Step 1: Dataset
+seq = ["ATGCTAGCTA","ATGCTAGCTT","ATGCTAGGTA",
+       "GGCTAGCTGC","GGCTAGCTGG","GGCTAGCTGA"]
+labels = [0,0,0,1,1,1]
+print("\n--- Step 1: DNA Dataset ---")
+print(seq)
+
+# Step 2: Encode DNA
+enc = {'A':0,'T':1,'G':2,'C':3}
+X = np.array([[enc[n] for n in s] for s in seq]).reshape(len(seq),10,1)
+y = to_categorical(labels)
+print("\n--- Step 2: Encoded Sequences ---")
+print(X[:,:,0])
+
+# Step 3: CNN Model
+cnn = Sequential([
+    Conv1D(16,3,activation='relu',input_shape=(10,1)),
+    MaxPooling1D(2), Flatten(),
+    Dense(8,activation='relu'),
+    Dense(2,activation='softmax')
+])
+cnn.compile(optimizer='adam',loss='categorical_crossentropy',metrics=['accuracy'])
+cnn.fit(X,y,epochs=20,verbose=0)
+cnn_acc = cnn.evaluate(X,y,verbose=0)[1]
+print("\n--- Step 3: CNN Trained ---")
+
+# Step 4: RNN Model
+rnn = Sequential([SimpleRNN(16,activation='relu',input_shape=(10,1)),
+                  Dense(2,activation='softmax')])
+rnn.compile(optimizer='adam',loss='categorical_crossentropy',metrics=['accuracy'])
+rnn.fit(X,y,epochs=25,verbose=0)
+rnn_acc = rnn.evaluate(X,y,verbose=0)[1]
+print("\n--- Step 4: RNN Trained ---")
+
+# Step 5: LSTM Model
+lstm = Sequential([LSTM(16,input_shape=(10,1)),
+                   Dense(2,activation='softmax')])
+lstm.compile(optimizer='adam',loss='categorical_crossentropy',metrics=['accuracy'])
+lstm.fit(X,y,epochs=30,verbose=0)
+lstm_acc = lstm.evaluate(X,y,verbose=0)[1]
+print("\n--- Step 5: LSTM Trained ---")
+
+# Step 6: Accuracy comparison
+print("\nModel Accuracy Comparison")
+print("-------------------------")
+print(f"CNN  Accuracy : {cnn_acc:.2f}")
+print(f"RNN  Accuracy : {rnn_acc:.2f}")
+print(f"LSTM Accuracy : {lstm_acc:.2f}")
+
+# Step 7: Prediction
+print("\n--- Step 7: Enter DNA sequence (length 10) ---")
+new = input().upper()
+x = np.array([[enc[n] for n in new]]).reshape(1,10,1)
+
+print("\nPredictions")
+print("-----------")
+print("CNN :", "Diseased" if np.argmax(cnn.predict(x)) else "Normal")
+print("RNN :", "Diseased" if np.argmax(rnn.predict(x)) else "Normal")
+print("LSTM :", "Diseased" if np.argmax(lstm.predict(x)) else "Normal")
+`;
+
+let p5 = `
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# Step 1: Define gene interaction data
+gene_interactions = [
+    ("TP53", "BRCA1"),
+    ("TP53", "EGFR"),
+    ("BRCA1", "ATM"),
+    ("EGFR", "AKT1"),
+    ("AKT1", "MTOR"),
+    ("BRCA1", "TP53")
+]
+
+# Step 2: Create a graph
+G = nx.Graph()
+G.add_edges_from(gene_interactions)
+
+# Step 3: Analyze the network
+print("Number of genes (nodes):", G.number_of_nodes())
+print("Number of interactions (edges):", G.number_of_edges())
+
+print("\nDegree Centrality:")
+centrality = nx.degree_centrality(G)
+for gene, value in centrality.items():
+    print(f"{gene}: {value:.2f}")
+
+# Step 4: Identify most important gene
+hub_gene = max(centrality, key=centrality.get)
+print("\nMost important (hub) gene:", hub_gene)
+
+# Step 5: Visualize the network
+plt.figure()
+nx.draw(
+    G,
+    with_labels=True,
+    node_size=2000,
+    font_size=10
+)
+
+plt.show()
+`;
+
+let p6 = `
+import numpy as np
+from scipy.integrate import odeint
+import matplotlib.pyplot as plt
+
+# Step 1: Define the gene expression model
+def gene_expression(P, t, k_synthesis, k_degradation):
+    dPdt = k_synthesis - k_degradation * P
+    return dPdt
+
+# Step 2: Initial conditions and parameters
+P0 = 0           # Initial protein concentration
+k_synthesis = 5  # Rate of protein synthesis
+k_degradation = 0.5  # Rate of protein degradation
+
+# Time points
+t = np.linspace(0, 20, 100)
+
+# Step 3: Solve the differential equation
+P = odeint(
+    gene_expression,
+    P0,
+    t,
+    args=(k_synthesis, k_degradation)
+)
+
+# Step 4: Plot the result
+plt.figure()
+plt.plot(t, P)
+plt.xlabel("Time")
+plt.ylabel("Protein Concentration")
+plt.title("Gene Expression Dynamics")
+plt.show()
+`;
+
+let p7 = `
+# Step 1: Import required libraries
+import nltk
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from collections import Counter
+import matplotlib.pyplot as plt
+from wordcloud import WordCloud
+
+# Step 2: Download required NLTK resources (run once per session)
+resources = ['punkt', 'punkt_tab', 'stopwords']
+for r in resources:
+    try:
+        nltk.data.find(r)
+    except LookupError:
+        nltk.download(r)
+
+# Step 3: Input biological text (can be replaced with PubMed / BLAST text)
+text = """
+DNA sequencing is a technique used to determine the precise order of nucleotides within a DNA molecule. It plays a crucial role in bioinformatics and genomics.
+"""
+
+# Step 4: Convert text to lowercase and tokenize
+tokens = word_tokenize(text.lower())
+
+# Step 5: Remove stopwords and punctuation
+stop_words = set(stopwords.words('english'))
+filtered_words = [word for word in tokens if word.isalpha() and word not in stop_words]
+
+# Step 6: Calculate word frequency
+word_freq = Counter(filtered_words)
+
+# Step 7: Display results
+print("Filtered Words:")
+print(filtered_words)
+
+print("\nWord Frequencies:")
+for word, freq in word_freq.items():
+    print(f"{word}: {freq}")
+
+# Step 8: Plot bar graph of word frequency
+plt.figure()
+plt.bar(word_freq.keys(), word_freq.values())
+plt.xlabel("Words")
+plt.ylabel("Frequency")
+plt.title("Word Frequency Analysis of Biological Text")
+plt.show()
+
+# Step 9: Generate word cloud
+wordcloud = WordCloud(width=800, height=400, background_color='white')
+wordcloud.generate_from_frequencies(word_freq)
+
+plt.figure(figsize=(10, 5))
+plt.imshow(wordcloud)
+plt.axis("off")
+plt.show()
+`;
+
+let p8 = `
+# Step 1: Import required libraries
+import nltk
+import re
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+import matplotlib.pyplot as plt
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+# Step 2: Download required NLTK resources
+resources = ['punkt', 'punkt_tab', 'stopwords']
+for r in resources:
+    try:
+        nltk.data.find(r)
+    except LookupError:
+        nltk.download(r)
+
+# Step 3: Input PubMed-style literature text
+literature_text = """
+Breast cancer is one of the leading causes of cancer-related mortality worldwide.
+Mutations in the BRCA1 and BRCA2 genes significantly increase the risk of hereditary
+breast cancer. TP53 mutations are also frequently observed in cancer patients.
+Early genetic screening and personalized treatment strategies improve patient outcomes.
+"""
+
+# PART A: Gene and Disease Tagging
+# Simple gene pattern (uppercase letters + numbers)
+gene_pattern = r'\b[A-Z]{2,}[0-9]*\b'
+
+# Simple disease list (can be extended)
+disease_list = [
+    'breast cancer',
+    'cancer',
+    'hereditary cancer'
+]
+
+# Extract genes
+genes_found = re.findall(gene_pattern, literature_text)
+
+# Extract diseases
+diseases_found = []
+for disease in disease_list:
+    if disease in literature_text.lower():
+        diseases_found.append(disease)
+
+print("Tagged Genes:")
+print(set(genes_found))
+
+print("\nTagged Diseases:")
+print(set(diseases_found))
+
+# PART B: TF-IDF Based Literature Analysis
+# Convert text to lowercase
+clean_text = literature_text.lower()
+
+# Remove stopwords manually for TF-IDF
+stop_words = stopwords.words('english')
+vectorizer = TfidfVectorizer(stop_words=stop_words)
+tfidf_matrix = vectorizer.fit_transform([clean_text])
+
+# Get terms and scores
+terms = vectorizer.get_feature_names_out()
+scores = tfidf_matrix.toarray()[0]
+
+# Create term-score dictionary
+tfidf_scores = dict(zip(terms, scores))
+
+# Sort terms by importance
+sorted_terms = sorted(tfidf_scores.items(), key=lambda x: x[1], reverse=True)
+
+# Display top 10 important terms
+print("\nTop 10 Important Terms (TF-IDF):")
+for term, score in sorted_terms[:10]:
+    print(f'{term}: {round(score, 4)}')
+
+# PART C: Visualization
+top_terms = sorted_terms[:10]
+terms = [item[0] for item in top_terms]
+scores = [item[1] for item in top_terms]
+
+plt.figure()
+plt.bar(terms, scores)
+plt.xlabel("Important Biological Terms")
+plt.ylabel("TF-IDF Score")
+plt.title("Key Concepts in Biomedical Literature")
+plt.xticks(rotation=45)
+plt.show()
+`;
+
+let p9 = `
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Step 1: DDBJ-derived nucleotide sequences (FASTA data)
+sequences = {
+    "DDBJ_Seq1": "ATGCGTACGTAGCTAGCTAGCTAGCTAGC",
+    "DDBJ_Seq2": "ATGGCCCTTAAACCCGGGTTTAAACCC",
+    "DDBJ_Seq3": "ATGCGCGCGCGCGTATATATATATAATAATA",
+    "DDBJ_Seq4": "ATGAATTTTGGGCCCAAATTTGGGCCC"
+}
+
+# Step 2: Functions to compute sequence statistics
+def gc_content(sequence):
+    g = sequence.count('G')
+    c = sequence.count('C')
+    return ((g + c) / len(sequence)) * 100
+
+# Step 3: Create dataset from sequences
+data = []
+for seq_id, seq in sequences.items():
+    data.append({
+        "Sequence_ID": seq_id,
+        "Length (bp)": len(seq),
+        "GC_Content (%)": round(gc_content(seq), 2)
+    })
+
+df = pd.DataFrame(data)
+
+print("DDBJ-derived Sequence Statistics:")
+print(df)
+
+# Step 4: Visualization — Sequence Length
+plt.figure()
+plt.bar(df["Sequence_ID"], df["Length (bp)"])
+
+plt.xlabel("DDBJ Sequence ID")
+plt.ylabel("Sequence Length (bp)")
+plt.title("Sequence Length Distribution (DDBJ-derived)")
+plt.show()
+
+# Step 5: Visualization — GC Content
+plt.figure()
+plt.bar(df["Sequence_ID"], df["GC_Content (%)"])
+plt.xlabel("DDBJ Sequence ID")
+plt.ylabel("GC Content (%)")
+plt.title("GC Content of DDBJ Sequences")
+plt.show()
+`;
+
+</script>
+
+</body>
+</html>
